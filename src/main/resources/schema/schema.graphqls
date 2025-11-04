@@ -1,0 +1,215 @@
+enum TrafficPlatform{
+    GOOGLE
+    META
+    TIKTOK
+    KWAI
+}
+
+enum ActivityType{
+    PERSONAL_MEETING
+    ONLINE_MEETING
+    WHATSAPP_CONVERSATION
+}
+
+type Seller{
+    externalId:String!
+    name:String!
+    email:String
+}
+
+type Activity{
+    externalId:String!
+    client:Client!
+    seller:Seller!
+    notes:String
+    activityType:ActivityType!
+    date:String!
+}
+
+type Question{
+    id: ID!
+    questionText:String!
+}
+
+type Form{
+    externalId: String!
+    questions:[Question]
+}
+
+type FormResponse{
+    externalId:String!,
+    form:Form,
+    client:Client,
+    answerList:[Answer]
+
+}
+
+type Answer{
+    id:ID!
+    answerText:String
+    question:Question
+}
+
+input SellerInput{
+    name:String!
+    email:String
+}
+
+input AnswerInput{
+    answerText:String!
+    questionId:ID!
+}
+
+input FormInput{
+    questions:[QuestionInput]!
+}
+
+input FormResponseInput{
+    formId:String,
+    clientId:String,
+    answerList:[AnswerInput]
+}
+
+input QuestionInput{
+    questionText:String!
+}
+
+input ActivityInput{
+    clientId:String!
+    sellerId:String!
+    notes:String
+    date:String!
+}
+
+
+type CampaignMetric {
+    id: ID!
+    campaign: Campaign!
+    date: String!
+    impressions: Float
+    clicks: Float
+    acquisitions: Float
+    budget: Float
+    spend: Float
+    additional_expenses: Float
+    gross_revenue: Float
+    taxes: Float
+    fees: Float
+    leads: Int
+    netSales: Float
+    profit: Float
+    profitMargin: Float
+    roas: Float
+    roi: Float
+    cpc: Float
+    cpl: Float
+    cpa: Float
+    cpm: Float
+    ctr: Float
+    createdAt: String
+}
+
+
+input CampaignMetricInput {
+    campaignId: String!
+    date: String!
+    impressions: Float
+    clicks: Float
+    acquisitions: Float
+    budget: Float
+    spend: Float
+    additional_expenses: Float
+    gross_revenue: Float
+    taxes: Float
+    fees: Float
+}
+
+
+input UpdateCampaignMetricInput {
+    date: String
+    impressions: Float
+    clicks: Float
+    acquisitions: Float
+    budget: Float
+    spend: Float
+    additional_expenses: Float
+    gross_revenue: Float
+    taxes: Float
+    fees: Float
+}
+
+
+
+type Campaign {
+    active: Boolean
+    externalId: String!
+    name: String!
+    created_at: String!
+    finish_date: String!
+    trafficPlatform: TrafficPlatform!
+    clients: [Client]
+}
+
+input CampaignInput{
+    active: Boolean!
+    name: String!
+    finish_date:String
+    trafficPlatform: TrafficPlatform
+
+}
+
+
+enum Stage {
+    ACTIVE,
+    LEAD,
+    LOST
+}
+
+type Client {
+    externalId: String!
+    name: String!
+    email: String!
+    number: String
+    stage: Stage
+    campaign: Campaign
+    stageUpdates: [StageUpdate]
+}
+
+type StageUpdate {
+    externalId: String!
+    client: Client!
+    previousStage: Stage!
+    newStage: Stage!
+    update_date: String
+}
+
+input ClientInput {
+    name: String
+    email: String
+    number: String
+    stage: Stage
+}
+
+type Query {
+    seller:[Seller!]!
+    form:[Form!]!
+    client: [Client!]!
+    campaign: [Campaign!]!
+    campaignMetric: [CampaignMetric!]!
+
+
+}
+
+type Mutation {
+    createClient(input:ClientInput): Client!
+    deleteClient(externalId: String!): Boolean!
+    updateClient(externalId: String!, input:ClientInput) : Client!
+    createCampaign(input: CampaignInput!): Campaign!
+    createCampaignMetric(input: CampaignMetricInput!): CampaignMetric!
+    updateCampaignMetric(id: ID!, input: UpdateCampaignMetricInput!): CampaignMetric!
+    deleteCampaignMetric(id: ID!): Boolean!
+    createForm(input: FormInput!): Form!
+    createFormResponse(input: FormResponseInput!) : FormResponse!
+    createSeller(input: SellerInput) : Seller
+    createActivity(input : ActivityInput): Activity
+}
